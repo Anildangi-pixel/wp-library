@@ -1,0 +1,4 @@
+<?php require_once __DIR__ . '/../includes/functions.php'; if (!isLoggedIn()||!isAdmin()){ setFlash('error','Admin access only.'); redirect('/WP-library/login.php'); } require_once __DIR__ . '/../includes/header.php';
+$stmt = $pdo->query('SELECT m.id,m.subject,m.message,m.created_at,u.name,u.email FROM messages m LEFT JOIN users u ON m.user_id = u.id ORDER BY m.created_at DESC'); $messages=$stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+<h2>Messages from Users</h2><?php if ($messages): foreach($messages as $m): ?><div class="message"><h4><?php echo esc($m['subject']); ?> <span class="muted">from <?php echo esc($m['name'] ?? 'Guest'); ?> (<?php echo esc($m['email'] ?? ''); ?>) — <?php echo esc($m['created_at']); ?></span></h4><p><?php echo nl2br(esc($m['message'])); ?></p></div><?php endforeach; else: ?><p>No messages yet.</p><?php endif; ?><?php require_once __DIR__ . '/../includes/footer.php'; ?>

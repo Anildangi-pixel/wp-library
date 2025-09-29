@@ -1,0 +1,6 @@
+<?php require_once __DIR__ . '/../includes/functions.php'; if (!isLoggedIn()||!isAdmin()){ setFlash('error','Admin access only.'); redirect('/WP-library/login.php'); }
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['book_id'])) { $id=(int)$_POST['book_id']; $stmt=$pdo->prepare('SELECT image FROM books WHERE id = ?'); $stmt->execute([$id]); $b=$stmt->fetch(PDO::FETCH_ASSOC); if ($b&& !empty($b['image']) && file_exists(__DIR__ . '/../images/'.$b['image'])) {@unlink(__DIR__ . '/../images/'.$b['image']);} $stmt=$pdo->prepare('DELETE FROM books WHERE id = ?'); $stmt->execute([$id]); setFlash('success','Book removed.'); redirect('dashboard.php'); }
+require_once __DIR__ . '/../includes/header.php'; $books = $pdo->query('SELECT id,title,author FROM books ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
+?>
+<h2>Remove Book</h2><form method="post" class="form"><label>Select book to remove<select name="book_id" required><option value="">-- choose --</option><?php foreach($books as $b): ?><option value="<?php echo esc($b['id']); ?>"><?php echo esc($b['title']) . ' — ' . esc($b['author']); ?></option><?php endforeach; ?></select></label><button type="submit">Remove Book</button></form>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
